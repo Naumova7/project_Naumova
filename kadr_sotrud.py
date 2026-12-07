@@ -1,3 +1,4 @@
+
 import re
 from PyQt5.QtWidgets import QWidget, QMessageBox, QTableWidgetItem, QInputDialog
 from kadr_sotr import Ui_Widget

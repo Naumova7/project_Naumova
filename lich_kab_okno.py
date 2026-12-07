@@ -1,7 +1,6 @@
 from PyQt5.QtWidgets import QWidget
 from lich_kab import Ui_Widget
 
-
 class LichKab(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)

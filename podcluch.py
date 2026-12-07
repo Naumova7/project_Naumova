@@ -18,3 +18,4 @@ class Connection:
         except Error as e:
             print('Ошибка соединения')
             print(e)
+

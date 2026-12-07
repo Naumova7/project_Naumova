@@ -9,7 +9,6 @@ from kadr_sotrud import KadtSotr
 from lich_kab_okno import LichKab
 from ryk_podrazdelenie import RykPodrazdel
 
-
 class Widget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -94,5 +93,3 @@ if __name__ == "__main__":
     widget = Widget()
     widget.show()
     app.exec()
-
-
