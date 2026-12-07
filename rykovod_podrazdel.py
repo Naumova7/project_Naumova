@@ -118,3 +118,4 @@ class Ui_Widget(object):
         self.kard_sotrud.setText(_translate("Widget", "Карточка сотрудника"))
         self.istor_dol.setText(_translate("Widget", "История изменения должностей"))
         self.istor_peremesh.setText(_translate("Widget", "История перемещения"))
+

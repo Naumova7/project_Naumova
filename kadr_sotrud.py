@@ -325,3 +325,4 @@ class KadtSotr(QWidget):
                     return True
 
         return super().eventFilter(obj, event)
+
