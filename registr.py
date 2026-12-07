@@ -5,6 +5,10 @@ from PyQt5 import uic
 from podcluch import Connection
 from main import Widget2
 from form1 import Ui_Widget
+from kadr_sotrud import KadtSotr
+from lich_kab_okno import LichKab
+from ryk_podrazdelenie import RykPodrazdel
+
 
 class Widget(QWidget):
     def __init__(self, parent=None):
@@ -45,11 +49,11 @@ class Widget(QWidget):
         if rol == 'Администратор':
             self.glav = Widget2()
         elif rol == 'Кадровый сотрудник':
-            self.glav = Widget3()
+            self.glav = KadtSotr()
         elif rol == 'Руководитель подразделения':
-            self.glav = Widget2()
+            self.glav = RykPodrazdel()
         elif rol == 'Обычный сотрудник':
-            self.glav = Widget2()
+            self.glav = LichKab()
         else:
             QMessageBox.warning(self, "Предупреждение", f"Для роли {rol} пока нет окна")
             return
