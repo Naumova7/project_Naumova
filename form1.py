@@ -1,6 +1,5 @@
 from PyQt5 import QtCore, QtGui, QtWidgets
 
-
 class Ui_Widget(object):
     def setupUi(self, Widget):
         Widget.setObjectName("Widget")
@@ -53,7 +52,6 @@ class Ui_Widget(object):
 
         self.retranslateUi(Widget)
         QtCore.QMetaObject.connectSlotsByName(Widget)
-
 
     def retranslateUi(self, Widget):
         _translate = QtCore.QCoreApplication.translate

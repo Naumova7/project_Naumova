@@ -1,6 +1,5 @@
 from PyQt5 import QtCore, QtGui, QtWidgets
 
-
 class Ui_Widget2(object):
     def setupUi(self, Widget2):
         Widget2.setObjectName("Widget2")
