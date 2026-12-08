@@ -1,4 +1,3 @@
-
 from PyQt5.QtWidgets import QWidget, QMessageBox
 from lich_kab import Ui_Widget
 from podcluch import Connection
