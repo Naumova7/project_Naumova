@@ -51,11 +51,11 @@
     <string>Выход</string>
    </property>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>60</x>
-     <y>80</y>
+     <y>100</y>
      <width>641</width>
      <height>237</height>
     </rect>
@@ -67,20 +67,6 @@
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_3">
     <item>
-     <widget class="QLabel" name="label_2">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-        <bold>true</bold>
-        <underline>false</underline>
-       </font>
-      </property>
-      <property name="text">
-       <string>Личные данные:</string>
-      </property>
-     </widget>
-    </item>
-    <item>
      <layout class="QHBoxLayout" name="horizontalLayout">
       <item>
        <layout class="QVBoxLayout" name="verticalLayout">
@@ -89,10 +75,12 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
+            <underline>false</underline>
            </font>
           </property>
           <property name="text">
-           <string>ФИО</string>
+           <string>ФИО:</string>
           </property>
          </widget>
         </item>
@@ -113,10 +101,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Пол</string>
+           <string>Пол:</string>
           </property>
          </widget>
         </item>
@@ -137,10 +126,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Электронная почта</string>
+           <string>Электронная почта:</string>
           </property>
          </widget>
         </item>
@@ -165,10 +155,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Дата рождения</string>
+           <string>Дата рождения:</string>
           </property>
          </widget>
         </item>
@@ -189,10 +180,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Телефон</string>
+           <string>Телефон:</string>
           </property>
          </widget>
         </item>
@@ -214,13 +206,13 @@
     </item>
    </layout>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>60</x>
-     <y>340</y>
+     <y>420</y>
      <width>641</width>
-     <height>201</height>
+     <height>171</height>
     </rect>
    </property>
    <property name="font">
@@ -230,19 +222,6 @@
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_6">
     <item>
-     <widget class="QLabel" name="label_3">
-      <property name="font">
-       <font>
-        <pointsize>10</pointsize>
-        <bold>true</bold>
-       </font>
-      </property>
-      <property name="text">
-       <string>Рабочая информация:</string>
-      </property>
-     </widget>
-    </item>
-    <item>
      <layout class="QHBoxLayout" name="horizontalLayout_2">
       <item>
        <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -251,10 +230,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Должность</string>
+           <string>Должность:</string>
           </property>
          </widget>
         </item>
@@ -275,10 +255,11 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
            </font>
           </property>
           <property name="text">
-           <string>Подразделение</string>
+           <string>Подразделение:</string>
           </property>
          </widget>
         </item>
@@ -303,10 +284,12 @@
           <property name="font">
            <font>
             <pointsize>10</pointsize>
+            <italic>true</italic>
+            <strikeout>false</strikeout>
            </font>
           </property>
           <property name="text">
-           <string>Номер помещения</string>
+           <string>Номер помещения:</string>
           </property>
          </widget>
         </item>
@@ -328,8 +311,45 @@
     </item>
    </layout>
   </widget>
+  <widget class="QLabel" name="label_5">
+   <property name="geometry">
+    <rect>
+     <x>60</x>
+     <y>370</y>
+     <width>201</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <pointsize>10</pointsize>
+     <bold>true</bold>
+    </font>
+   </property>
+   <property name="text">
+    <string>Рабочая информация:</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_3">
+   <property name="geometry">
+    <rect>
+     <x>60</x>
+     <y>50</y>
+     <width>161</width>
+     <height>20</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <pointsize>10</pointsize>
+     <bold>true</bold>
+    </font>
+   </property>
+   <property name="text">
+    <string>Личные данные:</string>
+   </property>
+  </widget>
  </widget>
  <resources/>
  <connections/>
 </ui>
-

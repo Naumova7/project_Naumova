@@ -31,28 +31,32 @@ class Widget2(QWidget):
             self.current_index = 0
             self.pokazat_sotrudniki()
 
-        elif text == "История должностей":
+        elif text == "Пользователи":
             self.current_index = 1
+            self.pokazat_polzovateli()
+
+        elif text == "История должностей":
+            self.current_index = 2
             self.pokazat_istoriyu()
 
         elif text == "Подразделения":
-            self.current_index = 2
+            self.current_index = 3
             self.pokazat_podrazdeleniya()
 
         elif text == "Помещения":
-            self.current_index = 3
+            self.current_index = 4
             self.pokazat_pomeshcheniya()
 
         elif text == "История перемещений":
-            self.current_index = 4
+            self.current_index = 5
             self.pokazat_peremeshcheniya()
 
         elif text == "Проекты":
-            self.current_index = 5
+            self.current_index = 6
             self.pokazat_proekty()
 
         elif text == "Заказчики":
-            self.current_index = 6
+            self.current_index = 7
             self.pokazat_zakazchiki()
 
     def poisk(self):
@@ -62,21 +66,24 @@ class Widget2(QWidget):
             self.pokazat_sotrudniki(search_text)
 
         elif self.current_index == 1:
-            self.pokazat_istoriyu(search_text)
+            self.pokazat_polzovateli(search_text)
 
         elif self.current_index == 2:
-            self.pokazat_podrazdeleniya(search_text)
+            self.pokazat_istoriyu(search_text)
 
         elif self.current_index == 3:
-            self.pokazat_pomeshcheniya(search_text)
+            self.pokazat_podrazdeleniya(search_text)
 
         elif self.current_index == 4:
-            self.pokazat_peremeshcheniya(search_text)
+            self.pokazat_pomeshcheniya(search_text)
 
         elif self.current_index == 5:
-            self.pokazat_proekty(search_text)
+            self.pokazat_peremeshcheniya(search_text)
 
         elif self.current_index == 6:
+            self.pokazat_proekty(search_text)
+
+        elif self.current_index == 7:
             self.pokazat_zakazchiki(search_text)
 
     def pokazat_sotrudniki(self, search_text=""):
@@ -117,6 +124,29 @@ class Widget2(QWidget):
 
         except Exception as e:
             QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить сотрудников:\n{e}")
+
+    def pokazat_polzovateli(self, search_text=""):
+        try:
+            if search_text:
+                self.connect.cur.execute("""
+                    SELECT login, rol, id_sotrudnika, id_podrazdeleniya, login
+                    FROM users
+                    WHERE login ILIKE %s
+                    ORDER BY login
+                """, (f"%{search_text}%",))
+            else:
+                self.connect.cur.execute("""
+                    SELECT login, rol, id_sotrudnika, id_podrazdeleniya, login
+                    FROM users
+                    ORDER BY login
+                """)
+
+            headers = ["Логин", "Роль", "ID сотрудника", "ID подразделения"]
+            data = self.connect.cur.fetchall()
+            self.vivesti_v_tablicu(data, headers)
+
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", f"Не удалось загрузить пользователей:\n{e}")
 
     def pokazat_istoriyu(self, search_text=""):
         try:
@@ -330,7 +360,7 @@ class Widget2(QWidget):
         table.setHorizontalHeaderLabels(headers)
 
         for row_num, row_data in enumerate(data):
-            if self.current_index in (0, 1, 2, 3, 4, 6):
+            if self.current_index in (0, 1, 2, 3, 4, 5, 7):
                 record_id = row_data[-1]
                 values = row_data[:-1]
             else:
@@ -377,44 +407,44 @@ class Widget2(QWidget):
                     QMessageBox.warning(self, "Ошибка", "Некорректное название подразделения")
                     return
 
-                self.connect.cur.execute( "SELECT id_sotrudnika FROM sotrudniki WHERE fio = %s", (fio,))
+                self.connect.cur.execute("SELECT id_sotrudnika FROM sotrudniki WHERE fio = %s", (fio,))
                 if self.connect.cur.fetchone():
                     QMessageBox.warning(self, "Ошибка", "Такой сотрудник уже существует")
                     return
 
-                self.connect.cur.execute("SELECT id_dolzhnosti FROM dolzhnosti WHERE nazvanie_dolzhnosti = %s",(dolzhnost,))
+                self.connect.cur.execute("SELECT id_dolzhnosti FROM dolzhnosti WHERE nazvanie_dolzhnosti = %s", (dolzhnost,))
                 result = self.connect.cur.fetchone()
 
                 if result:
                     dolzhnost_id = result[0]
                 else:
-                    self.connect.cur.execute("INSERT INTO dolzhnosti (nazvanie_dolzhnosti) VALUES (%s) RETURNING id_dolzhnosti",(dolzhnost,))
+                    self.connect.cur.execute("INSERT INTO dolzhnosti (nazvanie_dolzhnosti) VALUES (%s) RETURNING id_dolzhnosti", (dolzhnost,))
                     dolzhnost_id = self.connect.cur.fetchone()[0]
 
-                self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s",(podrazdelenie,))
+                self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s", (podrazdelenie,))
                 result = self.connect.cur.fetchone()
 
                 if result:
                     podrazdelenie_id = result[0]
                 else:
-                    self.connect.cur.execute("INSERT INTO podrazdeleniya (nazvanie_podrazdeleniya) VALUES (%s) RETURNING id_podrazdeleniya",(podrazdelenie,))
+                    self.connect.cur.execute("INSERT INTO podrazdeleniya (nazvanie_podrazdeleniya) VALUES (%s) RETURNING id_podrazdeleniya", (podrazdelenie,))
                     podrazdelenie_id = self.connect.cur.fetchone()[0]
 
                 pomeshchenie_id = None
 
                 if pomeshchenie and pomeshchenie != "—":
-                    self.connect.cur.execute("SELECT id_pomeshcheniya FROM pomeshcheniya WHERE nomer_pomeshcheniya = %s AND id_podrazdeleniya = %s",(pomeshchenie, podrazdelenie_id))
+                    self.connect.cur.execute("SELECT id_pomeshcheniya FROM pomeshcheniya WHERE nomer_pomeshcheniya = %s AND id_podrazdeleniya = %s", (pomeshchenie, podrazdelenie_id))
                     result = self.connect.cur.fetchone()
 
                     if result:
                         pomeshchenie_id = result[0]
                     else:
-                        self.connect.cur.execute("INSERT INTO pomeshcheniya (nomer_pomeshcheniya, id_podrazdeleniya, vmestimost) VALUES (%s, %s, 10) RETURNING id_pomeshcheniya",(pomeshchenie, podrazdelenie_id))
+                        self.connect.cur.execute("INSERT INTO pomeshcheniya (nomer_pomeshcheniya, id_podrazdeleniya, vmestimost) VALUES (%s, %s, 10) RETURNING id_pomeshcheniya", (pomeshchenie, podrazdelenie_id))
                         pomeshchenie_id = self.connect.cur.fetchone()[0]
 
-                self.connect.cur.execute("INSERT INTO sotrudniki (fio, id_podrazdeleniya, id_dolzhnosti, id_pol, id_pomeshcheniya) VALUES (%s, %s, %s, 1, %s)",(fio, podrazdelenie_id, dolzhnost_id, pomeshchenie_id))
+                self.connect.cur.execute("INSERT INTO sotrudniki (fio, id_podrazdeleniya, id_dolzhnosti, id_pol, id_pomeshcheniya) VALUES (%s, %s, %s, 1, %s)", (fio, podrazdelenie_id, dolzhnost_id, pomeshchenie_id))
 
-            elif self.current_index == 2:
+            elif self.current_index == 3:
                 name = get_value(0)
                 kod = get_value(1)
 
@@ -430,9 +460,9 @@ class Widget2(QWidget):
                     QMessageBox.warning(self, "Ошибка", "Некорректный код подразделения")
                     return
 
-                self.connect.cur.execute("INSERT INTO podrazdeleniya(nazvanie_podrazdeleniya, kod_podrazdeleniya) VALUES (%s, %s)",(name, kod or None))
+                self.connect.cur.execute("INSERT INTO podrazdeleniya(nazvanie_podrazdeleniya, kod_podrazdeleniya) VALUES (%s, %s)", (name, kod or None))
 
-            elif self.current_index == 3:
+            elif self.current_index == 4:
                 nomer = get_value(0)
                 podrazdelenie = get_value(1)
                 vmestimost = get_value(2)
@@ -449,17 +479,18 @@ class Widget2(QWidget):
                     QMessageBox.warning(self, "Ошибка", "Некорректный номер помещения")
                     return
 
-                self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s",(podrazdelenie,))
+                self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s", (podrazdelenie,))
                 result = self.connect.cur.fetchone()
 
                 if result:
                     podrazdelenie_id = result[0]
                 else:
-                    self.connect.cur.execute("INSERT INTO podrazdeleniya (nazvanie_podrazdeleniya) VALUES (%s) RETURNING id_podrazdeleniya",(podrazdelenie,))
+                    self.connect.cur.execute("INSERT INTO podrazdeleniya (nazvanie_podrazdeleniya) VALUES (%s) RETURNING id_podrazdeleniya", (podrazdelenie,))
                     podrazdelenie_id = self.connect.cur.fetchone()[0]
 
-                self.connect.cur.execute("INSERT INTO pomeshcheniya (nomer_pomeshcheniya, id_podrazdeleniya, vmestimost) VALUES (%s, %s, %s)",(nomer, podrazdelenie_id, int(vmestimost)))
-            elif self.current_index == 1:
+                self.connect.cur.execute("INSERT INTO pomeshcheniya (nomer_pomeshcheniya, id_podrazdeleniya, vmestimost) VALUES (%s, %s, %s)", (nomer, podrazdelenie_id, int(vmestimost)))
+
+            elif self.current_index == 2:
                 fio = get_value(0)
                 staraya = get_value(1)
                 novaya = get_value(2)
@@ -492,7 +523,7 @@ class Widget2(QWidget):
                 """, (result[0], None if staraya == "—" or not staraya else staraya,
                       novaya, data))
 
-            elif self.current_index == 4:
+            elif self.current_index == 5:
                 fio = get_value(0)
                 obekt = get_value(1)
                 tema = get_value(2)
@@ -534,7 +565,7 @@ class Widget2(QWidget):
                     VALUES (%s, %s, %s, TO_DATE(%s, 'DD.MM.YYYY'))
                 """, (sotrudnik[0], obekt, tema_id[0], data))
 
-            elif self.current_index == 6:
+            elif self.current_index == 7:
                 nazvanie = get_value(0)
                 adres = get_value(1)
                 telefon = get_value(2)
@@ -590,7 +621,10 @@ class Widget2(QWidget):
             for i in range(table.columnCount())
         ]
 
-        choices = [f"{headers[i]}: {values[i]}" for i in range(len(headers))]
+        if self.current_index == 7:
+            choices = [f"Роль: {values[1]}"]
+        else:
+            choices = [f"{headers[i]}: {values[i]}" for i in range(len(headers))]
 
         field, ok = QInputDialog.getItem(
             self, "Изменение записи", "Выберите поле:",
@@ -600,7 +634,7 @@ class Widget2(QWidget):
         if not ok:
             return
 
-        index = choices.index(field)
+        index = 1 if self.current_index == 7 else choices.index(field)
 
         new_value, ok = QInputDialog.getText(
             self, "Изменение записи",
@@ -632,35 +666,56 @@ class Widget2(QWidget):
                 return
 
         try:
-            if self.current_index == 0:
+            if self.current_index == 1:
+                roles = [
+                    "Администратор",
+                    "Кадровый сотрудник",
+                    "Руководитель подразделения",
+                    "Обычный сотрудник"
+                ]
+
+                new_role, ok = QInputDialog.getItem(
+                    self, "Изменение роли", "Выберите новую роль:",
+                    roles, roles.index(values[1]) if values[1] in roles else 0, False
+                )
+
+                if not ok:
+                    return
+
+                self.connect.cur.execute(
+                    "UPDATE users SET rol = %s WHERE login = %s",
+                    (new_role, record_id)
+                )
+
+            elif self.current_index == 0:
                 if headers[index] == "ФИО":
-                    self.connect.cur.execute("UPDATE sotrudniki SET fio = %s WHERE id_sotrudnika = %s",(new_value, record_id))
+                    self.connect.cur.execute("UPDATE sotrudniki SET fio = %s WHERE id_sotrudnika = %s", (new_value, record_id))
 
                 elif headers[index] == "Должность":
-                    self.connect.cur.execute("SELECT id_dolzhnosti FROM dolzhnosti WHERE nazvanie_dolzhnosti = %s",(new_value,))
+                    self.connect.cur.execute("SELECT id_dolzhnosti FROM dolzhnosti WHERE nazvanie_dolzhnosti = %s", (new_value,))
                     result = self.connect.cur.fetchone()
 
                     if not result:
                         QMessageBox.warning(self, "Ошибка", "Такой должности нет в базе")
                         return
 
-                    self.connect.cur.execute("UPDATE sotrudniki SET id_dolzhnosti = %s WHERE id_sotrudnika = %s",(result[0], record_id))
+                    self.connect.cur.execute("UPDATE sotrudniki SET id_dolzhnosti = %s WHERE id_sotrudnika = %s", (result[0], record_id))
 
                 elif headers[index] == "Подразделение":
-                    self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s",(new_value,))
+                    self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s", (new_value,))
                     result = self.connect.cur.fetchone()
 
                     if not result:
                         QMessageBox.warning(self, "Ошибка", "Такого подразделения нет в базе")
                         return
 
-                    self.connect.cur.execute("UPDATE sotrudniki SET id_podrazdeleniya = %s WHERE id_sotrudnika = %s",(result[0], record_id))
+                    self.connect.cur.execute("UPDATE sotrudniki SET id_podrazdeleniya = %s WHERE id_sotrudnika = %s", (result[0], record_id))
 
                 elif headers[index] == "Помещение":
                     if new_value == "—":
-                        self.connect.cur.execute("UPDATE sotrudniki SET id_pomeshcheniya = NULL WHERE id_sotrudnika = %s",(record_id,))
+                        self.connect.cur.execute("UPDATE sotrudniki SET id_pomeshcheniya = NULL WHERE id_sotrudnika = %s", (record_id,))
                     else:
-                        self.connect.cur.execute("SELECT id_podrazdeleniya FROM sotrudniki WHERE id_sotrudnika = %s",(record_id,))
+                        self.connect.cur.execute("SELECT id_podrazdeleniya FROM sotrudniki WHERE id_sotrudnika = %s", (record_id,))
 
                         podrazdelenie = self.connect.cur.fetchone()
 
@@ -675,58 +730,56 @@ class Widget2(QWidget):
                             QMessageBox.warning(self, "Ошибка", "В выбранном подразделении нет помещения с таким номером")
                             return
 
-                        self.connect.cur.execute("UPDATE sotrudniki SET id_pomeshcheniya = %s WHERE id_sotrudnika = %s",(result[0], record_id))
+                        self.connect.cur.execute("UPDATE sotrudniki SET id_pomeshcheniya = %s WHERE id_sotrudnika = %s", (result[0], record_id))
 
-
-            elif self.current_index == 2:
+            elif self.current_index == 3:
                 if headers[index] == "Подразделение":
-                    self.connect.cur.execute("UPDATE podrazdeleniya SET nazvanie_podrazdeleniya = %s WHERE id_podrazdeleniya = %s",(new_value, record_id))
+                    self.connect.cur.execute("UPDATE podrazdeleniya SET nazvanie_podrazdeleniya = %s WHERE id_podrazdeleniya = %s", (new_value, record_id))
 
                 elif headers[index] == "Код":
                     if not re.fullmatch(r'[А-Яа-яЁёA-Za-z0-9-]+', new_value):
                         QMessageBox.warning(self, "Ошибка", "Некорректный код подразделения")
                         return
 
-                    self.connect.cur.execute("UPDATE podrazdeleniya SET kod_podrazdeleniya = %s WHERE id_podrazdeleniya = %s",(new_value, record_id))
+                    self.connect.cur.execute("UPDATE podrazdeleniya SET kod_podrazdeleniya = %s WHERE id_podrazdeleniya = %s", (new_value, record_id))
 
-            elif self.current_index == 3:
+            elif self.current_index == 4:
                 if headers[index] == "Помещение":
-                    self.connect.cur.execute("UPDATE pomeshcheniya SET nomer_pomeshcheniya = %s WHERE id_pomeshcheniya = %s",(new_value, record_id))
+                    self.connect.cur.execute("UPDATE pomeshcheniya SET nomer_pomeshcheniya = %s WHERE id_pomeshcheniya = %s", (new_value, record_id))
 
                 elif headers[index] == "Подразделение":
-                    self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s",(new_value,))
+                    self.connect.cur.execute("SELECT id_podrazdeleniya FROM podrazdeleniya WHERE nazvanie_podrazdeleniya = %s", (new_value,))
                     result = self.connect.cur.fetchone()
 
                     if not result:
                         QMessageBox.warning(self, "Ошибка", "Такого подразделения нет в базе")
                         return
 
-                    self.connect.cur.execute("UPDATE pomeshcheniya SET id_podrazdeleniya = %s WHERE id_pomeshcheniya = %s",(result[0], record_id))
+                    self.connect.cur.execute("UPDATE pomeshcheniya SET id_podrazdeleniya = %s WHERE id_pomeshcheniya = %s", (result[0], record_id))
 
                 elif headers[index] == "Вместимость":
                     if not new_value.isdigit() or int(new_value) <= 0:
                         QMessageBox.warning(self, "Ошибка", "Вместимость должна быть положительным числом")
                         return
 
-                    self.connect.cur.execute("UPDATE pomeshcheniya SET vmestimost = %s WHERE id_pomeshcheniya = %s",(int(new_value), record_id))
+                    self.connect.cur.execute("UPDATE pomeshcheniya SET vmestimost = %s WHERE id_pomeshcheniya = %s", (int(new_value), record_id))
 
-
-            elif self.current_index == 1:
+            elif self.current_index == 2:
                 if headers[index] == "ФИО":
-                    self.connect.cur.execute("SELECT id_sotrudnika FROM sotrudniki WHERE fio = %s",(new_value,))
+                    self.connect.cur.execute("SELECT id_sotrudnika FROM sotrudniki WHERE fio = %s", (new_value,))
                     result = self.connect.cur.fetchone()
 
                     if not result:
                         QMessageBox.warning(self, "Ошибка", "Такого сотрудника нет в базе")
                         return
 
-                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET id_sotrudnika = %s WHERE id_zapisi = %s",(result[0], record_id))
+                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET id_sotrudnika = %s WHERE id_zapisi = %s", (result[0], record_id))
 
                 elif headers[index] == "Старая должность":
-                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET staraya_dolzhnost = %s WHERE id_zapisi = %s",(None if new_value == "—" or not new_value else new_value, record_id))
+                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET staraya_dolzhnost = %s WHERE id_zapisi = %s", (None if new_value == "—" or not new_value else new_value, record_id))
 
                 elif headers[index] == "Новая должность":
-                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET novaya_dolzhnost = %s WHERE id_zapisi = %s",(new_value, record_id))
+                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET novaya_dolzhnost = %s WHERE id_zapisi = %s", (new_value, record_id))
 
                 elif headers[index] == "Дата смены":
                     try:
@@ -735,8 +788,9 @@ class Widget2(QWidget):
                         QMessageBox.warning(self, "Ошибка", "Введите корректную дату")
                         return
 
-                    self.connect.cur.execute( "UPDATE istoriya_dolzhnostey SET data_smeny = TO_DATE(%s, 'DD.MM.YYYY') WHERE id_zapisi = %s",(new_value, record_id))
-            elif self.current_index == 4:
+                    self.connect.cur.execute("UPDATE istoriya_dolzhnostey SET data_smeny = TO_DATE(%s, 'DD.MM.YYYY') WHERE id_zapisi = %s", (new_value, record_id))
+
+            elif self.current_index == 5:
                 if headers[index] == "ФИО":
                     self.connect.cur.execute("SELECT id_sotrudnika FROM sotrudniki WHERE fio = %s", (new_value,))
                     result = self.connect.cur.fetchone()
@@ -751,7 +805,7 @@ class Widget2(QWidget):
                     self.connect.cur.execute("UPDATE istoriya_peremeshcheniya SET nazvanie_obekta = %s WHERE id_peremeshcheniya = %s", (new_value, record_id))
 
                 elif headers[index] == "Тема":
-                    self.connect.cur.execute("SELECT id_temy FROM temy WHERE nazvanie = %s",(new_value,))
+                    self.connect.cur.execute("SELECT id_temy FROM temy WHERE nazvanie = %s", (new_value,))
                     result = self.connect.cur.fetchone()
 
                     if not result:
@@ -767,14 +821,14 @@ class Widget2(QWidget):
                         QMessageBox.warning(self, "Ошибка", "Введите корректную дату")
                         return
 
-                    self.connect.cur.execute( "UPDATE istoriya_peremeshcheniya SET data_peremeshcheniya = TO_DATE(%s, 'DD.MM.YYYY') WHERE id_peremeshcheniya = %s", (new_value, record_id))
+                    self.connect.cur.execute("UPDATE istoriya_peremeshcheniya SET data_peremeshcheniya = TO_DATE(%s, 'DD.MM.YYYY') WHERE id_peremeshcheniya = %s", (new_value, record_id))
 
-            elif self.current_index == 6:
+            elif self.current_index == 7:
                 if headers[index] == "Заказчик":
                     self.connect.cur.execute("UPDATE zakazchiki SET nazvanie = %s WHERE id_zakazchika = %s ", (new_value, record_id))
                 elif headers[index] == "Адрес": self.connect.cur.execute("UPDATE zakazchiki SET adres = %s WHERE id_zakazchika = %s", (None if new_value == "—" or not new_value else new_value, record_id))
-                elif headers[index] == "Телефон":self.connect.cur.execute("UPDATE zakazchiki SET telefon = %s WHERE id_zakazchika = %s", (None if new_value == "—" or not new_value else new_value, record_id))
-                elif headers[index] == "Email":self.connect.cur.execute("UPDATE zakazchiki SET email = %s WHERE id_zakazchika = %s", (None if new_value == "—" or not new_value else new_value, record_id))
+                elif headers[index] == "Телефон": self.connect.cur.execute("UPDATE zakazchiki SET telefon = %s WHERE id_zakazchika = %s", (None if new_value == "—" or not new_value else new_value, record_id))
+                elif headers[index] == "Email": self.connect.cur.execute("UPDATE zakazchiki SET email = %s WHERE id_zakazchika = %s", (None if new_value == "—" or not new_value else new_value, record_id))
 
             self.connect.con.commit()
             self.obnovit_tablicu()
@@ -790,16 +844,18 @@ class Widget2(QWidget):
         if self.current_index == 0:
             self.pokazat_sotrudniki(search_text)
         elif self.current_index == 1:
-            self.pokazat_istoriyu(search_text)
+            self.pokazat_polzovateli(search_text)
         elif self.current_index == 2:
-            self.pokazat_podrazdeleniya(search_text)
+            self.pokazat_istoriyu(search_text)
         elif self.current_index == 3:
-            self.pokazat_pomeshcheniya(search_text)
+            self.pokazat_podrazdeleniya(search_text)
         elif self.current_index == 4:
-            self.pokazat_peremeshcheniya(search_text)
+            self.pokazat_pomeshcheniya(search_text)
         elif self.current_index == 5:
-            self.pokazat_proekty(search_text)
+            self.pokazat_peremeshcheniya(search_text)
         elif self.current_index == 6:
+            self.pokazat_proekty(search_text)
+        elif self.current_index == 7:
             self.pokazat_zakazchiki(search_text)
 
     def eventFilter(self, obj, event):

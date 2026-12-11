@@ -99,6 +99,11 @@
       </item>
       <item>
        <property name="text">
+        <string>Пользователи</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
         <string>История перемещений</string>
        </property>
       </item>
@@ -204,4 +209,3 @@
  <resources/>
  <connections/>
 </ui>
-

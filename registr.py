@@ -2,6 +2,7 @@ import sys
 import hashlib
 from PyQt5.QtWidgets import QApplication, QWidget, QMessageBox
 from PyQt5 import uic
+
 from podcluch import Connection
 from main import Widget2
 from form1 import Ui_Widget
@@ -19,7 +20,6 @@ class Widget(QWidget):
         self.login = 0
         self.parol = 0
         self.ui.vxod.clicked.connect(self.auth)
-        self.ui.reg.clicked.connect(self.reg)
 
     def auth(self):
         self.login = self.ui.lineEdit_2.text()
@@ -63,29 +63,7 @@ class Widget(QWidget):
         QMessageBox.information(self, "Сообщение", "Вход совершен")
         self.glav.show()
         self.close()
-    def reg(self):
-        self.login = self.ui.lineEdit_2.text()
-        self.parol = self.ui.parol.text()
 
-        if not self.login or not self.parol:
-            QMessageBox.warning(self, "Предупреждение", "Поля логин и пароль не должны быть пустыми")
-            return
-
-        if len(self.parol) < 4:
-            QMessageBox.warning(self, "Предупреждение", "Пароль должен содержать минимум 4 символа")
-            return
-        else:
-            self.connect.cur.execute(f"SELECT * FROM users WHERE login='{self.login}'")
-            outpu = self.connect.cur.fetchone()
-        if outpu:
-            QMessageBox.warning(self, "Предупреждение", "Такой пользователь уже зарегистрирован")
-            return
-
-        else:
-            hash_parol = hashlib.sha256(self.parol.encode()).hexdigest()
-            self.connect.cur.execute("INSERT INTO users (login, parol, rol) VALUES (%s, %s, %s)", (self.login, hash_parol, 'Обычный сотрудник'))
-            self.connect.con.commit()
-            QMessageBox.information(self, "Сообщение", "Пользователь зарегистрирован")
 
 
 if __name__ == "__main__":
